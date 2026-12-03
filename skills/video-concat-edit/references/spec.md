@@ -63,7 +63,7 @@
 | `grid.bpm`、`grid.origin` | 拍格。`origin` 是**配樂檔裡**第 0 拍的時間；第 n 顆鏡頭起點 = `origin + 前面鏡頭 beats 總和 × 60/bpm − music.in`。第一顆鏡頭固定從 0 開始，所以 `origin` 可以比 `music.in` 早或晚一點，用來讓第二顆鏡頭落在指定的強拍上。 |
 | `grid.snap` | 每個剪點吸附到這麼多秒內最近的強起音；0 表示關閉。 |
 | 沒有 `grid` | 每顆鏡頭改寫 `"dur": 秒數`，依序相接；`total` 可省略（等於各 `dur` 的總和）。長影片用這個模式。 |
-| `shots[].id` | 用素材 ID（`V002`），同一素材用兩次就加後綴（`V002b`）。字卡與人聲用 `@id` 對位。 |
+| `shots[].id` | 用素材 ID（`V002`），同一個檔案可以用在多顆鏡頭，id 加後綴區分（`V002b`）。字卡與人聲用 `@id` 對位。 |
 | `shots[].file` 是圖檔 | jpg、png、webp、tiff、heic 等：當成靜態鏡頭，長度由 `beats` 或 `dur` 決定，不能有 `in`。 |
 | `shots[].zoom` | `[起, 訖]` 的縮放倍率，相對於裁滿畫面後的大小，例：`[1.0, 1.08]` 慢推近、`[1.08, 1.0]` 拉遠。主要給照片用，影片也可以。 |
 | `shots[].panX`、`panY` | `[起, 訖]` 的位移（畫面比例），例：`[-0.02, 0.02]` 緩慢橫移。搭配大於 1 的 `zoom`，否則會露出邊。 |
@@ -71,9 +71,19 @@
 | `shots[].beats` | 這顆鏡頭佔幾拍。最後一顆不必寫。 |
 | `shots[].grade` | `grades` 裡的名字，內容是 `concat.adjust` 的參數。 |
 | `shots[].stabilize` | `true`（smoothness 0.5、maxZoom 1.15）或自訂 `{"smoothness":…, "maxZoom":…}`。預設不開，見 SKILL.md。 |
-| `shots[].transition` | 進入這顆鏡頭的轉場 `[id, 秒數]`：`dissolve`、`fade-white`、`fade-black`、`blur-dissolve` 等（`effects_list` 可列出全部）。不寫就是硬切。 |
+| `shots[].transition` | 進入這顆鏡頭的轉場 `[id, 秒數]` 或 `[id, 秒數, {參數}]`，例：`["dissolve", 0.5]`、`["whip-pan", 0.4]`。不寫就是硬切。全部轉場見 `effects.md`。 |
 | `shots[].framing` | 預設 `fill`（裁滿畫面）。 |
 | `shots[].keepAudio`、`volume` | 預設靜音；`true` 保留現場音，`volume` 是音量倍率。 |
+| `shots[].effects` | 這顆鏡頭的特效鏈 `[{"id", "params", "keys"}]`，接在 `grade` 之後依序套用。id 與參數見 `effects.md`。 |
+| `shots[].speed` | 播放速度，0.0625–16。鏡頭在時間軸上的長度不變，用掉的素材是 `dur × speed`。 |
+| `shots[].motion` | 進出場與循環動態 `{"in": {"kind", "seconds"}, "out": {…}, "loop": {"kind", "seconds", "amount"}}`。 |
+| `shots[].background` | 畫面沒蓋滿時的底，例：`{"kind": "blur", "amount": 0.7}`，搭配 `"framing": "fit"`。 |
+| `shots[].audioEffects` | 保留現場音時的聲音效果 `[{"id", "params"}]`。 |
+| `shots[].patch` | 其他 `clip_update` 欄位原樣傳入（`flipH`、`opacity`、`blend`、`crop`、`masks`）。 |
+| `layers` | 特效層清單 `[{"effectId", "start", "end", "opacity", "params"}]`，蓋在整支片或某一段上。`look` 是只有一層時的簡寫。 |
+| `overlays` | 疊在畫面上的圖或影片 `[{"file", "start", "end", "in", "scale", "offsetX", "offsetY", "opacity", "blend", "motion", "effects"}]`。 |
+| `titles[].motion`、`words` | 字卡的動態（不寫就是淡入淡出），以及局部字的樣式 `[{"start", "end", "patch": {"color", "fontScale", "fontWeight"}}]`。 |
+| `music.effects`、`voice[].effects` | 配樂與人聲的聲音效果。 |
 | `look` | 蓋在整支片上的風格層，讓手機與相機畫面色調一致。 |
 | `scrim` | `true` 或 `{"height": 0.5, "offsetY": 0.25, "color": "#000000a6"}`：字卡下方的黑色漸層。 |
 | `fadeInFirst` | 第一顆鏡頭淡入秒數；主體只在開頭出現時設 0。 |

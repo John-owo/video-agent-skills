@@ -97,7 +97,9 @@ for s in SH:
           f"{' stab' if s.get('stabilize') else ''} {s.get('transition', '')}")
     if dur[i] <= 0.2: bad.append(f'{i}: duration {dur[i]:.2f}s')
     if still(s) and inp: bad.append(f'{i}: a still has no in-point')
-    if inp + dur[i] > srclen[i] + 0.02: bad.append(f'{i}: needs {inp + dur[i]:.2f}s of a {srclen[i]:.2f}s source')
+    if still(s) and s.get('speed'): bad.append(f'{i}: a still has no speed')
+    need = inp + dur[i] * s.get('speed', 1.0)
+    if need > srclen[i] + 0.02: bad.append(f'{i}: needs {need:.2f}s of a {srclen[i]:.2f}s source')
 if M and MUSIC_IN + TOTAL > probe(P(M['file'])) + 0.02: bad.append('music is shorter than in + total')
 print('total', round(TOTAL, 2), '| music in', round(MUSIC_IN, 3))
 if bad: raise SystemExit('spec errors:\n  ' + '\n  '.join(bad))
@@ -126,11 +128,12 @@ VT = 'T1'
 def clips(): return {x['id']: x for x in c('timeline_read', path=PATH)['timeline']['clips']}
 
 
-def place(media, track, t0, inp, d, park):
+def place(media, track, t0, inp, d, park, speed=1.0):
     """add far to the right, trim both edges, then move: trimming in place would ripple/overlap neighbours"""
     cid = c('clip_add', path=PATH, mediaId=media, trackId=track, start=park)['createdId']
     if inp: c('clip_trim', path=PATH, clipId=cid, edge='start', delta=inp)
-    c('clip_trim', path=PATH, clipId=cid, edge='end', delta=d - clips()[cid]['duration'])
+    c('clip_trim', path=PATH, clipId=cid, edge='end', delta=d * speed - clips()[cid]['duration'])
+    if speed != 1.0: c('clip_speed', path=PATH, clipId=cid, speed=speed)   # same source stretch, timeline length becomes d
     c('edit_apply', path=PATH, command={'op': 'moveClips', 'moves': [{'clipId': cid, 'start': t0, 'trackId': track}]})
     got = clips()[cid]
     if abs(got['start'] - t0) > 1e-3 or abs(got['duration'] - d) > 1e-3:
@@ -138,17 +141,34 @@ def place(media, track, t0, inp, d, park):
     return cid
 
 
+_media = {}
+
+
+def media(f):
+    """import a file once; a second shot from the same file reuses the bin item"""
+    if f not in _media: _media[f] = c('media_import', path=PATH, file=f)['createdId']
+    return _media[f]
+
+
 GR = S.get('grades', {})
 FADE = S.get('fadeOutLast', 0)
 for n, s in enumerate(SH):
     i, d = s['id'], dur[s['id']]
-    mid = c('media_import', path=PATH, file=P(s['file']))['createdId']
-    cid = place(mid, VT, start[i], s.get('in', 0), d, 1000 + n * 400)
+    mid = media(P(s['file']))
+    cid = place(mid, VT, start[i], s.get('in', 0), d, 1000 + n * 400, s.get('speed', 1.0))
     c('clip_frame', path=PATH, clipId=cid, framing=s.get('framing', 'fill'))
     patch = {'muted': not s.get('keepAudio', False)}
     if s.get('keepAudio') and 'volume' in s: patch['volume'] = s['volume']
-    if s.get('grade'): patch['videoEffects'] = [{'id': 'concat.adjust', 'params': GR[s['grade']]}]
-    if s.get('transition'): patch['transitionIn'] = {'id': s['transition'][0], 'duration': s['transition'][1]}
+    fx = ([{'id': 'concat.adjust', 'params': GR[s['grade']]}] if s.get('grade') else []) + \
+         [{'id': e['id'], 'params': e.get('params', {}), **({'keys': e['keys']} if e.get('keys') else {})} for e in s.get('effects', [])]
+    if fx: patch['videoEffects'] = fx   # looks, blur, shake, grain, glow, keys... ids from effects_list
+    if s.get('audioEffects'): patch['filters'] = [{'id': e['id'], 'params': e.get('params', {})} for e in s['audioEffects']]
+    if s.get('transition'):
+        tr = s['transition']
+        patch['transitionIn'] = {'id': tr[0], 'duration': tr[1], **({'params': tr[2]} if len(tr) > 2 else {})}
+    if s.get('motion'): patch['motion'] = s['motion']            # {'in': {'kind','seconds'}, 'out': {...}, 'loop': {'kind','seconds','amount'}}
+    if s.get('background'): patch['background'] = s['background']  # {'kind': 'blur', 'amount': 0.6} behind a 'fit' picture
+    patch.update(s.get('patch', {}))                              # anything else clip_update takes: blend, opacity, flipH, crop, masks
     if n == 0 and S.get('fadeInFirst'): patch['fadeIn'] = S['fadeInFirst']
     c('clip_update', path=PATH, clipId=cid, patch=patch)
     if s.get('stabilize') and not NOSTAB:
@@ -182,8 +202,29 @@ for t in TI:   # titles that overlap in time must sit on different lanes
     s0, e0 = tm(t['start']), tm(t['end'])
     cid = c('title_add', path=PATH, start=s0, duration=e0 - s0, style=st, offsetY=t.get('y', 0.0),
             trackId=lanes[t.get('lane', 0)])['createdId']
-    c('clip_update', path=PATH, clipId=cid, patch={'motion': {'in': {'kind': 'fade', 'seconds': t.get('fadeIn', 0.6)},
-                                                             'out': {'kind': 'fade', 'seconds': t.get('fadeOut', 0.4)}}})
+    mo = t.get('motion') or {'in': {'kind': 'fade', 'seconds': t.get('fadeIn', 0.6)}, 'out': {'kind': 'fade', 'seconds': t.get('fadeOut', 0.4)}}
+    c('clip_update', path=PATH, clipId=cid, patch={'motion': mo, **t.get('patch', {})})
+    for w in t.get('words', []):   # highlight part of the text: {'start': 0, 'end': 2, 'patch': {'color': '#ffd400', 'fontScale': 1.3}}
+        c('title_style_words', path=PATH, clipId=cid, start=w['start'], end=w['end'], patch=w['patch'])
+
+for n, o in enumerate(S.get('overlays', [])):
+    tr_ = c('track_add', path=PATH)['createdId']
+    f_ = P(o['file'])
+    s0, e0 = tm(o.get('start', 0)), tm(o.get('end', '@end'))
+    cid = place(media(f_), tr_, s0, o.get('in', 0), e0 - s0, 3000 + n * 400, o.get('speed', 1.0))
+    c('clip_frame', path=PATH, clipId=cid, framing=o.get('framing', 'fit'))
+    tf = {k: o[k] for k in ('scale', 'offsetX', 'offsetY', 'rotation') if k in o}
+    if tf: c('clip_transform', path=PATH, clipId=cid, **tf)
+    op = {'muted': not o.get('keepAudio', False), **{k: o[k] for k in ('opacity', 'blend', 'motion') if k in o}, **o.get('patch', {})}
+    if o.get('effects'): op['videoEffects'] = [{'id': e['id'], 'params': e.get('params', {})} for e in o['effects']]
+    c('clip_update', path=PATH, clipId=cid, patch=op)
+
+for L in S.get('layers', []):   # effect layers over part of the film: a flash of glitch, grain throughout, a look for one chapter
+    s0, e0 = tm(L.get('start', 0)), tm(L.get('end', '@end'))
+    lay = c('effect_layer_add', path=PATH, start=s0, duration=e0 - s0, effectId=L['effectId'], name=L.get('name', L['effectId']))['createdId']
+    lp = {'opacity': L.get('opacity', 1.0)}
+    if L.get('params'): lp['videoEffects'] = [{'id': L['effectId'], 'params': L['params']}]
+    c('clip_update', path=PATH, clipId=lay, patch=lp)
 
 if S.get('look'):   # one effect layer over the whole film ties phone and camera footage together
     lay = c('effect_layer_add', path=PATH, start=0, duration=TOTAL, effectId=S['look']['effectId'],
@@ -192,20 +233,22 @@ if S.get('look'):   # one effect layer over the whole film ties phone and camera
 
 if M:
     mt = c('track_add', path=PATH, bottom=True)['createdId']
-    mc = place(c('media_import', path=PATH, file=P(M['file']))['createdId'], mt, 0, MUSIC_IN, TOTAL, 0)
+    mc = place(media(P(M['file'])), mt, 0, MUSIC_IN, TOTAL, 0)
     c('clip_update', path=PATH, clipId=mc, patch={'fadeIn': M.get('fadeIn', 0.3), 'fadeOut': M.get('fadeOut', 1.8),
-                                                  'volume': M.get('gain', 1.0)})
+                                                  'volume': M.get('gain', 1.0),
+                                                  **({'filters': [{'id': e['id'], 'params': e.get('params', {})} for e in M['effects']]} if M.get('effects') else {})})
     VO = S.get('voice', [])
     if VO:
         vt = c('track_add', path=PATH, bottom=True)['createdId']
         vmedia, spans = {}, []
         for n, v in enumerate(VO):
             f = P(v['file'])
-            if f not in vmedia: vmedia[f] = c('media_import', path=PATH, file=f)['createdId']
+            if f not in vmedia: vmedia[f] = media(f)
             a, b = v.get('in', 0.0), v.get('out') or probe(f)
             t0 = tm(v['at'])
             cid = place(vmedia[f], vt, t0, a, b - a, 2000 + n * 60)
-            c('clip_update', path=PATH, clipId=cid, patch={'volume': v.get('gain', 1.0), 'fadeOut': 0.12})
+            c('clip_update', path=PATH, clipId=cid, patch={'volume': v.get('gain', 1.0), 'fadeOut': 0.12,
+                                                           **({'filters': [{'id': e['id'], 'params': e.get('params', {})} for e in v['effects']]} if v.get('effects') else {})})
             spans.append((t0, t0 + b - a))
         duck, g = S.get('duck', 0.35) * M.get('gain', 1.0), M.get('gain', 1.0)
 
