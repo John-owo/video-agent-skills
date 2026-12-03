@@ -1,0 +1,34 @@
+@font-face { font-family: "Noto Sans TC"; src: local("Noto Sans TC"); font-weight: 100 900; }
+@font-face { font-family: "Microsoft JhengHei"; src: local("Microsoft JhengHei"); }
+
+:root {
+  --bg: #f5f6f3;
+  --ink: #1b2330;
+  --muted: #5c6673;
+  --line: #d7dbd6;
+  --good: #2e7d4f;
+  --accent: #1f5fbf;
+  --warm: #c76a1a;
+  --warn: #b4441f;
+  --card: #ffffff;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+#root { position: absolute; inset: 0; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; color: var(--ink); }
+.stage { position: absolute; inset: 0; background: var(--bg); padding: 88px 120px 0; }
+.kicker { font-size: 30px; color: var(--muted); letter-spacing: 0.08em; font-weight: 500; }
+h1 { font-size: 64px; font-weight: 700; line-height: 1.2; margin-top: 10px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* 素材性質角標 */
+.badge {
+  position: absolute; top: 48px; right: 56px;
+  font-size: 26px; font-weight: 600; letter-spacing: 0.06em;
+  padding: 8px 20px; border-radius: 6px;
+  background: rgba(27, 35, 48, 0.82); color: #fff;
+}
+.badge.plan { background: rgba(199, 106, 26, 0.92); }
+.badge.design { background: rgba(31, 95, 191, 0.92); }
+
+/* 頁腳出處：留在字幕區之上 */
+.source { position: absolute; left: 120px; bottom: 205px; font-size: 24px; color: var(--muted); }

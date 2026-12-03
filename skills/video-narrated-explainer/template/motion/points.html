@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, height=1080">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<link rel="stylesheet" href="assets/motion.css">
+<style>
+  .grid { position: absolute; left: 120px; top: 300px; width: 1680px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .f { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 30px 30px 34px; min-height: 320px; }
+  .f .n { font-size: 30px; font-weight: 700; color: var(--muted); }
+  .f .t { font-size: 44px; font-weight: 700; margin-top: 18px; line-height: 1.25; }
+  .f .d { font-size: 26px; color: var(--muted); margin-top: 16px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<!-- data-duration 與 const CUES 由 make_video.py 依旁白實際長度覆寫；這裡的數字只供單獨預覽 -->
+<div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1920" data-height="1080">
+  <div id="stage" class="stage clip" data-start="0" data-duration="10" data-track-index="0">
+    <div class="kicker">示範專案</div>
+    <h1 id="title">三個重點</h1>
+    <div class="grid">
+      <div class="f" id="f1"><div class="n">01</div><div class="t">旁白先行</div><div class="d">每句旁白是一段語音，也是一句字幕</div></div>
+      <div class="f" id="f2"><div class="n">02</div><div class="t">畫面跟著旁白</div><div class="d">畫面長度由語音實際長度算出</div></div>
+      <div class="f" id="f3"><div class="n">03</div><div class="t">元素對句出場</div><div class="d">依 CUES 安排每個元素的出場時間</div></div>
+    </div>
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  // 本段每句旁白的開始時間（秒，相對本畫面開頭）
+  const CUES = [0.5, 4.5];
+  const tl = gsap.timeline({ paused: true });
+  const D = parseFloat(document.getElementById("root").dataset.duration);
+  const IN = { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" };
+  tl.fromTo("#title", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 0.1);
+  // 三張卡在第 2 句旁白期間依序出現；沒有第 2 句時退回固定間隔
+  const from = CUES[1] ?? 0.6, span = Math.max(D - from - 1.5, 1.5);
+  [0.05, 0.4, 0.75].forEach((f, k) => tl.fromTo(`#f${k + 1}`, { opacity: 0, y: 30 }, IN, from + span * f));
+  // 全程緩慢推近，畫面不會在旁白還沒結束時就停住
+  tl.fromTo("#stage", { scale: 1 }, { scale: 1.025, duration: D, ease: "none", transformOrigin: "50% 40%" }, 0);
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

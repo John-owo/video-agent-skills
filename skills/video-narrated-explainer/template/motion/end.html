@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, height=1080">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<link rel="stylesheet" href="assets/motion.css">
+<style>
+  .end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .end h1 { font-size: 84px; margin: 0; }
+  .end p { font-size: 34px; color: var(--muted); margin-top: 22px; letter-spacing: 0.08em; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="3" data-width="1920" data-height="1080">
+  <div id="stage" class="stage clip" data-start="0" data-duration="3" data-track-index="0">
+    <div class="end"><h1 id="t">專案名稱</h1><p id="s">團隊／作者　2026</p></div>
+  </div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const CUES = [];
+  const tl = gsap.timeline({ paused: true });
+  const D = parseFloat(document.getElementById("root").dataset.duration);
+  tl.fromTo("#t", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0.2);
+  tl.fromTo("#s", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 0.6);
+  tl.fromTo("#stage", { scale: 1 }, { scale: 1.02, duration: D, ease: "none" }, 0);
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

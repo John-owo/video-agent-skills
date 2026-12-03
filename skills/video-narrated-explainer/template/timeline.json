@@ -1,0 +1,14 @@
+{
+  "_note": "每段的畫面清單。at_line＝從該段第幾句旁白（0 起算）開始顯示。欄位說明見 skill 的 references/format.md。",
+  "lead_s": 0.5,
+  "tail_s": 0.8,
+  "segments": {
+    "S1": [
+      { "at_line": 0, "motion": "points" }
+    ],
+    "S2": [
+      { "at_line": 0, "shot": "S2-01", "badge": "live", "desc": "產品放在桌上，45 度環繞一圈", "in": 0, "wide": true }
+    ]
+  },
+  "end_card": { "motion": "end", "duration": 3 }
+}

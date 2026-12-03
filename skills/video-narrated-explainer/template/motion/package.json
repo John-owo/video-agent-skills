@@ -1,0 +1,9 @@
+{
+  "name": "explainer-motion",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "npx --yes hyperframes@0.8.186 check",
+    "dev": "npx --yes hyperframes@0.8.186 preview"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "_note": "每個 line 是一句字幕，也是一段 TTS。pronounce 只影響念法，字幕維持原文。output 是成片檔名。",
+  "output": "demo-explainer.mp4",
+  "voice": "zh-TW-YunJheNeural",
+  "rate": "-5%",
+  "gap_s": 0.35,
+  "pronounce": { "18650": "一八六五零" },
+  "segments": [
+    { "id": "S1", "title": "開場", "lines": [
+      "這是一支示範影片，用來確認整條流程可以跑通。",
+      "畫面長度由旁白的實際長度決定，三個重點會跟著旁白依序出現。"
+    ] },
+    { "id": "S2", "title": "實拍", "lines": [
+      "這一段原本要放實拍畫面，素材還沒交之前會先顯示佔位圖。"
+    ] }
+  ]
+}

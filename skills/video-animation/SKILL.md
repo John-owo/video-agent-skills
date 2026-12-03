@@ -1,0 +1,50 @@
+---
+name: video-animation
+description: 需要「生成」動畫或動態圖像時先讀這份來選工具：片頭與標題動畫、動態字卡、圖表與數據動畫、流程圖與架構圖、原理示意、手繪風短片、數學或訊號推導，輸出 mp4 後可剪進其他影片。Use when the user says「做動畫」「加動畫效果」「做片頭」「動態字卡」「把這張圖做成動畫」「原理動畫」「動畫短片」, or when an edit needs a generated shot that no footage covers. Routes to hyperframes, hyperframes-registry, gsap-*, remotion-best-practices, manimce-best-practices and video-3d-blender.
+---
+
+# video-animation：動畫生成的工具選擇
+
+這份只負責選工具與交代怎麼接回剪輯流程；每個工具的寫法在各自的 skill 裡，選定後載入它。
+
+## 選哪一個
+
+| 需求 | 用 | 原因 |
+| --- | --- | --- |
+| 說明片裡的動畫字卡、標題、圖表、流程圖、疊在實拍上的元素 | `hyperframes`（元件先查 `hyperframes-registry`，時間軸與緩動查 `gsap-timeline`、`gsap-core`、`gsap-performance`） | HTML＋GSAP，一個檔一張字卡，改字改版面最快；`video-narrated-explainer` 的流程已經接好。Apache-2.0，沒有授權費。 |
+| 整支都是動畫、手繪筆記本風、有旁白的短片 | `remotion-best-practices` | 用 Remotion 寫：SVG 描邊手寫字、水彩濾鏡（`feTurbulence`＋`feDisplacementMap`）、edge-tts 旁白。 |
+| 自己寫 Remotion 場景、地圖路線動畫、資料驅動的批次影片 | `remotion-best-practices` | Remotion 官方指引。React 元件化，適合結構複雜、要重複套資料的片。 |
+| 數學、幾何、座標圖、演算法、訊號與電路原理的推導式動畫 | `manimce-best-practices` | Manim 擅長精確的圖形變換與公式；其他工具做這類內容很費工。 |
+| 需要真實光影的 3D 鏡頭：立體標題、金屬與玻璃材質、倒影、景深、產品模型展示 | `video-3d-blender` | Blender Cycles 光線追蹤。一格約十秒，只用在幾秒鐘的重點鏡頭。 |
+| 只是要素材之間的轉場、字幕、調色 | 不用生成動畫 | `video-concat-edit` 的轉場與字卡就夠。 |
+
+拿不定主意時用 HyperFrames：不必另外裝東西、改起來最快。
+
+## 使用前要知道的事
+
+- **HyperFrames**：固定版本執行，例如 `npx --yes hyperframes@0.8.186`，並先關閉遙測（`hyperframes telemetry disable`）。`hyperframes-registry` 開頭會要求先問使用者是否送出使用紀錄，照它寫的問。
+  registry 的用法（0.8.186）：`init <名稱> --non-interactive --example blank` → `catalog --query "<英文>" --json` → `add <元件> --json` → 在 `index.html` 用 `data-composition-src` 掛上 → `check` → `render . -o out.mp4 --quiet`。執行前設 `HYPERFRAMES_NO_TELEMETRY=1` 與 `HYPERFRAMES_SKIP_SKILLS=1`：後者不設的話 `init` 會連上 GitHub 檢查並更新本機的 skills。block 有自己的長度（例：`data-chart` 15 秒），掛載的 `data-duration` 比它短就只播前段，要完整播就給足長度或改它的時間軸。
+- **Remotion**：個人與 3 人以下的組織免費，4 人以上的公司要買授權；用在公司或商業案子前先告訴使用者。Windows 上專案路徑過長會讓算圖報 `spawn ENOENT`：把 headless shell 複製到短路徑並在 `remotion.config.ts` 設 `Config.setBrowserExecutable(...)`。算圖加 `Config.setChromiumOpenGlRenderer('angle')` 用 GPU，算圖時間可降到一半以下。
+  從零建立（4.0.548）：`npx create-video@latest --yes --blank --no-tailwind <名稱>` → 寫 `src/Composition.tsx` → `npx tsc --noEmit` → `npx remotion render <CompositionId> out/x.mp4`。範本預設輸出 `yuvj420p`（全範圍色彩），和其他流程的 `yuv420p` 不同：要剪進別的片時把 `remotion.config.ts` 的 `Config.setVideoImageFormat("jpeg")` 改成 `"png"`，或進片前用 ffmpeg 轉成 `yuv420p`。中文字用 `fontFamily: '"Microsoft JhengHei"'` 可直接顯示。
+- **Manim**：需要 `pip install manim`（0.22.1、Python 3.12）。用 `py -m manim` 執行，前面加 `PYTHONIOENCODING=utf-8`，否則進度訊息在 cp950 主控台會出錯：
+  `PYTHONIOENCODING=utf-8 py -m manim render -qh --fps 30 -r 1920,1080 -o out.mp4 scene.py SceneName`，成片在 `media/videos/<檔名>/1080p30/`。
+  中文字要指定字型：`Text("…", font="Microsoft JhengHei")`。公式用 `MathTex`、`Tex`：需要 MiKTeX（25.12，`winget install MiKTeX.MiKTeX`，裝在 `%LOCALAPPDATA%\Programs\MiKTeX\miktex\bin\x64`，並開啟缺套件自動安裝：`initexmf --set-config-value "[MPM]AutoInstall=1"`）。MiKTeX 的路徑已加進使用者 PATH，但在安裝前就開著的終端機看不到：Manim 報找不到 `latex` 時，先在指令前加 `export PATH="$LOCALAPPDATA/Programs/MiKTeX/miktex/bin/x64:$PATH"`（Git Bash）。第一次用到新的 LaTeX 套件時會自動下載，那次算圖會比較久。`MathTex` 裡不要放中文，中文說明用 `Text`。
+  淺色底要自己設 `self.camera.background_color`，預設是黑底。
+- 上列工具的 skill 都是外部來源，安裝方式見 repo 的 README。它們的說明裡若要你安裝套件、申請 API key、送出使用紀錄，先問使用者。
+
+## 做動畫時的共同要求
+
+
+- 不要「靜態圖加縮放平移淡入」的 PowerPoint 式畫面。動畫要表達內容本身的變化（流程在走、數值在變、東西在組裝）。
+- 不要 AI 感的裝飾：彩色邊條、膠囊標籤、徽章、宣傳標語、彈跳進場。
+- 有旁白時，語音先做，畫面長度與元素出場時間對齊語音，不要反過來。
+- 動畫長度撐滿它在片中的時間，不要提早停住。
+- 字幕區（1080p 下方約 200 px）不放內容。
+- 先給使用者看靜態影格或幾秒樣片確認風格，再做完整支。
+
+## 接回剪輯流程
+
+- 輸出規格跟主片一致：解析度、幀率（1080p 用 30 fps）、`yuv420p`。要疊在實拍上的元素輸出透明底（PNG 序列或 ProRes 4444／WebM alpha），或直接在 HyperFrames 裡把實拍當底。
+- 進 `video-narrated-explainer`：動畫是 HyperFrames 字卡時放 `motion/`，由 `make_video.py` 依旁白長度算圖；其他工具算好的 mp4 當實拍素材放 `footage/<鏡頭編號>_說明.mp4`。
+- 進 `video-concat-edit`：算好的 mp4 複製到 `D:\video-agent\<影片代號>\source\generated\`，在規格 JSON 裡當一般鏡頭使用。
+- 交付前跑 `video-qc`，抽格看動畫的起點、終點與中段。沒有聲音的動畫片段加 `--silent`。

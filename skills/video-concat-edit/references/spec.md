@@ -1,0 +1,86 @@
+# build.py 規格 JSON
+
+路徑可寫相對於 `root` 的路徑或絕對路徑；所有檔案都必須在 `D:\video-agent` 底下。時間單位為秒。
+
+```json
+{
+  "note": "v2：依使用者回饋把湖景移到前面",
+  "root": "D:/video-agent/trip-2026",
+  "name": "reels-v2",
+  "output": "exports/trip-reels-v2.mp4",
+  "video": {"width": 1080, "height": 1920, "fps": 30},
+  "total": 45.5,
+  "crf": 18,
+
+  "music": {"file": "source/music/theme.mp3", "in": 31.49, "gain": 1.0, "fadeIn": 0.3, "fadeOut": 1.8},
+  "grid": {"bpm": 64.6, "origin": 31.776, "snap": 0.15},
+
+  "grades": {
+    "autumn": {"temperature": 6000, "saturation": -8, "contrast": -6, "fade": 8, "highlights": -8},
+    "snow":   {"temperature": 7300, "saturation": -16, "contrast": -4, "fade": 12, "highlights": -12},
+    "night":  {"saturation": -4, "fade": 6, "shadows": 6}
+  },
+  "look": {"effectId": "concat.window-seat", "opacity": 0.55},
+  "scrim": true,
+  "fadeInFirst": 0.4,
+  "fadeOutLast": 2.4,
+
+  "shots": [
+    {"id": "V001", "file": "source/phone-camera/VID_0001.mp4", "in": 210.0, "beats": 4, "grade": "autumn"},
+    {"id": "V002", "file": "source/phone-camera/VID_0002.mp4", "in": 1.8, "beats": 4, "grade": "snow",
+     "transition": ["dissolve", 0.5]},
+    {"id": "V003", "file": "source/phone-camera/VID_0003.mp4", "in": 1.0, "beats": 4, "grade": "snow",
+     "stabilize": true},
+    {"id": "C001", "file": "source/camera/CAM_0001.MOV", "in": 3.22, "grade": "night", "transition": ["dissolve", 0.8]}
+  ],
+
+  "titles": [
+    {"text": "Opening line…", "start": 0.35, "end": "@V002-0.25", "y": -0.02, "lane": 0,
+     "style": {"fontSize": 0.016, "italic": true, "opacity": 0.95}},
+    {"text": "Place Name", "start": "@V002+0.15", "end": "@C001", "y": 0.205, "lane": 0,
+     "style": {"fontSize": 0.0135, "italic": true, "opacity": 0.92}},
+    {"text": "地名", "start": "@V002+0.15", "end": "@C001", "y": 0.245, "lane": 1,
+     "style": {"fontFamily": "Noto Serif JP", "fontSize": 0.034, "fontWeight": 500}},
+    {"text": "REGION", "start": "@V002+0.15", "end": "@C001", "y": 0.288, "lane": 2,
+     "style": {"fontSize": 0.0095, "tracking": 0.006, "opacity": 0.85}}
+  ],
+
+  "voice": [
+    {"file": "cache/audio/voice_comp.wav", "at": 0.55, "in": 0.0, "out": 1.23, "gain": 1.7},
+    {"file": "cache/audio/voice_comp.wav", "at": "@V002+0.02", "in": 1.23, "out": 2.56, "gain": 1.7}
+  ],
+  "duck": 0.35
+}
+```
+
+## 欄位
+
+| 欄位 | 說明 |
+| --- | --- |
+| `name` | 專案資料夾名，每一版一個（`reels-v1`、`reels-v2`）。已存在就拒絕執行。 |
+| `total` | 成片長度。最後一顆鏡頭自動填滿到這裡。 |
+| `music.in` | 從配樂檔的第幾秒開始用。`gain` 是音量倍率。 |
+| `grid.bpm`、`grid.origin` | 拍格。`origin` 是**配樂檔裡**第 0 拍的時間；第 n 顆鏡頭起點 = `origin + 前面鏡頭 beats 總和 × 60/bpm − music.in`。第一顆鏡頭固定從 0 開始，所以 `origin` 可以比 `music.in` 早或晚一點，用來讓第二顆鏡頭落在指定的強拍上。 |
+| `grid.snap` | 每個剪點吸附到這麼多秒內最近的強起音；0 表示關閉。 |
+| 沒有 `grid` | 每顆鏡頭改寫 `"dur": 秒數`，依序相接；`total` 可省略（等於各 `dur` 的總和）。長影片用這個模式。 |
+| `shots[].id` | 用素材 ID（`V002`），同一素材用兩次就加後綴（`V002b`）。字卡與人聲用 `@id` 對位。 |
+| `shots[].file` 是圖檔 | jpg、png、webp、tiff、heic 等：當成靜態鏡頭，長度由 `beats` 或 `dur` 決定，不能有 `in`。 |
+| `shots[].zoom` | `[起, 訖]` 的縮放倍率，相對於裁滿畫面後的大小，例：`[1.0, 1.08]` 慢推近、`[1.08, 1.0]` 拉遠。主要給照片用，影片也可以。 |
+| `shots[].panX`、`panY` | `[起, 訖]` 的位移（畫面比例），例：`[-0.02, 0.02]` 緩慢橫移。搭配大於 1 的 `zoom`，否則會露出邊。 |
+| `shots[].in` | 素材入點（秒）。 |
+| `shots[].beats` | 這顆鏡頭佔幾拍。最後一顆不必寫。 |
+| `shots[].grade` | `grades` 裡的名字，內容是 `concat.adjust` 的參數。 |
+| `shots[].stabilize` | `true`（smoothness 0.5、maxZoom 1.15）或自訂 `{"smoothness":…, "maxZoom":…}`。預設不開，見 SKILL.md。 |
+| `shots[].transition` | 進入這顆鏡頭的轉場 `[id, 秒數]`：`dissolve`、`fade-white`、`fade-black`、`blur-dissolve` 等（`effects_list` 可列出全部）。不寫就是硬切。 |
+| `shots[].framing` | 預設 `fill`（裁滿畫面）。 |
+| `shots[].keepAudio`、`volume` | 預設靜音；`true` 保留現場音，`volume` 是音量倍率。 |
+| `look` | 蓋在整支片上的風格層，讓手機與相機畫面色調一致。 |
+| `scrim` | `true` 或 `{"height": 0.5, "offsetY": 0.25, "color": "#000000a6"}`：字卡下方的黑色漸層。 |
+| `fadeInFirst` | 第一顆鏡頭淡入秒數；主體只在開頭出現時設 0。 |
+| `fadeOutLast` | 最後幾秒畫面淡出到黑（opacity 關鍵影格）。 |
+| `titles[].start`／`end` | 秒數，或 `"@鏡頭id"`、`"@鏡頭id+0.15"`、`"@end-1.0"`。 |
+| `titles[].y` | 垂直位置，畫面高度的比例；0 在正中，正值往下。 |
+| `titles[].lane` | 同時間顯示的字卡要用不同 lane。 |
+| `titles[].style` | 預設 Georgia、白色、帶陰影。`fontSize` 是畫面高度的比例：小字約 0.010–0.016、主標約 0.034。 |
+| `voice[].at`／`in`／`out` | 放在時間軸哪裡，以及取音檔的哪一段。 |
+| `duck` | 人聲期間配樂音量倍率。 |
