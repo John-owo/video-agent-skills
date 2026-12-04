@@ -9,9 +9,9 @@
 | Skill | 做什麼 | 主要腳本 |
 | --- | --- | --- |
 | [`video-materials`](skills/video-materials/SKILL.md) | 從手機（MTP）或資料夾找素材、複製、EXIF 索引、接觸表、分級初選、選片頁、晃動掃描 | `mtp_*.ps1`、`index.py`、`contact.py`、`gallery.py`、`vidscan.py` |
-| [`video-concat-edit`](skills/video-concat-edit/SKILL.md) | 用 [Concat](https://github.com/jub0t/Concat) 的 MCP 剪片：配樂拍點、規格 JSON 建專案、字卡、調色、特效、轉場、變速、疊圖、照片鏡頭、長影片、防手震。附[風格方向](skills/video-concat-edit/references/styles.md)與[特效目錄](skills/video-concat-edit/references/effects.md) | `build.py`、`cc.py`、`beats.py`、`onsets_window.py`、`stabilize.py` |
+| [`video-concat-edit`](skills/video-concat-edit/SKILL.md) | 用 [Concat](https://github.com/jub0t/Concat) 的 MCP 剪片：配樂拍點、規格 JSON 建專案、字卡、調色、特效、轉場、變速、疊圖、照片鏡頭、長影片、防手震。附[風格方向](skills/video-concat-edit/references/styles.md)與[特效目錄](skills/video-concat-edit/references/effects.md) | `build.py`、`cc.py`、`beats.py`、`onsets_window.py`、`music_extend.py`、`stabilize.py` |
 | [`video-qc`](skills/video-qc/SKILL.md) | 成片驗收：響度、真峰值、黑畫面、凍結、逐鏡抽格、穩定前後抖動比較 | `qc.py`、`jitter.py` |
-| [`video-narrated-explainer`](skills/video-narrated-explainer/SKILL.md) | 旁白稿驅動的說明片：TTS、單行字幕、HyperFrames 動畫字卡、實拍，一支腳本組裝 | `make_video.py`、`template/` |
+| [`video-narrated-explainer`](skills/video-narrated-explainer/SKILL.md) | 旁白稿驅動的說明片：TTS（或 AI 複製語音）、單行字幕、HyperFrames 動畫字卡、實拍，一支腳本組裝 | `make_video.py`、`template/` |
 | [`video-transcript`](skills/video-transcript/SKILL.md) | 本機語音辨識、繁體字幕、依逐字稿剪訪談或口播 | `transcribe.py`、`cut.py`、`burn.py` |
 | [`video-3d-blender`](skills/video-3d-blender/SKILL.md) | 用 Blender 產生有真實光影的 3D 鏡頭（立體標題、倒影、景深） | `title_scene.py` |
 | [`video-animation`](skills/video-animation/SKILL.md) | 動畫工具選用指引：什麼需求用哪個工具、[風格方向](skills/video-animation/references/styles.md)，以及怎麼接回剪輯流程 | — |

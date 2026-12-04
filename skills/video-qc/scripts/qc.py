@@ -1,6 +1,6 @@
 """Measure an exported video and write check frames. Numbers only: it cannot tell whether the edit looks or sounds right.
 
-usage: py qc.py OUT.mp4 [--frames DIR] [--build PROJECT-build.json] [--every SECONDS] [--allow-dips] [--silent]
+usage: py qc.py OUT.mp4 [--frames DIR] [--build PROJECT-build.json] [--every SECONDS] [--allow-dips] [--silent] [--peaks]
 
 Prints: container facts, integrated loudness (LUFS), true peak (dBFS), black segments, frozen segments.
 --frames DIR writes DIR/contact.png. With --build (the json build.py writes next to the project) it takes
@@ -9,6 +9,8 @@ time; without it, one frame every --every seconds (default 2).
 --allow-dips: black shorter than 0.5 s is reported as a fade dip, not a failure (films that fade to black
 between sections on purpose, e.g. video-narrated-explainer output).
 --silent: the file is a generated clip with no sound on purpose; a missing audio stream is not a failure.
+--peaks: also print the five loudest seconds (sample peak), to find which part of the mix causes a true-peak failure.
+Black under 0.6 s at the very start (a fade in from black) and in the last 1.5 s (fade out) is not a failure.
 Exit code 1 when a hard check fails (true peak > -1.0 dBFS, any black segment, no audio/video stream).
 """
 import json, os, re, subprocess, sys
@@ -48,6 +50,14 @@ if au:
     if peak and peak[1] != '-inf' and float(peak[1]) > -1.0: fail.append(f'true peak {peak[1]} dBFS is above -1.0: lower the loudest gain')
     if lufs and not -16.5 <= float(lufs[1]) <= -13.5: print(f'  note: {lufs[1]} LUFS is outside the usual -16 to -14 range for social video')
 
+if au and '--peaks' in a:
+    err = run(['ffmpeg', '-hide_banner', '-nostats', '-i', src, '-vn', '-af',
+               'asetnsamples=48000,astats=metadata=1:reset=1,ametadata=print:key=lavfi.astats.Overall.Peak_level', '-f', 'null', '-']).stderr
+    secs = re.findall(r'pts_time:([\d.]+)', err)
+    lv = re.findall(r'Peak_level=(-?[\d.]+|-inf)', err)
+    top = sorted(((float(v), float(t)) for t, v in zip(secs, lv) if v != '-inf'), reverse=True)[:5]
+    print('loudest seconds', [(f'{t:.0f}s', f'{v:.1f} dBFS') for v, t in top])
+
 if vs:
     err = run(['ffmpeg', '-hide_banner', '-nostats', '-i', src, '-an', '-vf', 'blackdetect=d=0.1:pix_th=0.10,freezedetect=n=-60dB:d=1.0',
                '-f', 'null', '-']).stderr
@@ -57,7 +67,8 @@ if vs:
     print('frozen segments', [(s, f'{float(d):.1f}s') for s, d in freeze] or 'none',
           '(expected for still photos and locked-off shots)' if freeze else '')
     # an intended fade to black at the very end is not a defect
-    hard = [b for b in black if float(b[0]) < dur - 1.5]
+    hard = [b for b in black if float(b[0]) < dur - 1.5 and not (float(b[0]) < 0.05 and float(b[1]) <= 0.6)]
+    if len(hard) < len([b for b in black if float(b[0]) < dur - 1.5]): print('  black under 0.6 s at the start: fade in, allowed')
     if '--allow-dips' in a:
         dips = [b for b in hard if float(b[1]) - float(b[0]) < 0.5]
         hard = [b for b in hard if b not in dips]

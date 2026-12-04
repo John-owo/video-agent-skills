@@ -190,9 +190,10 @@ if S.get('scrim'):   # bottom-half black gradient so white titles stay readable 
     style = {'kind': 'square', 'width': V['width'] / V['height'], 'height': sc.get('height', 0.5), 'cornerRadius': 0,
              'fill': '#00000000', 'strokeWidth': 0,
              'gradient': {'angle': 90, 'color': sc.get('color', '#000000a6'), 'radial': False}}
-    sid = c('edit_apply', path=PATH, command={'op': 'addShapeClip', 'start': 0, 'duration': TOTAL, 'name': 'Title scrim',
-                                              'style': style, 'trackId': tr})['createdId']
-    c('clip_transform', path=PATH, clipId=sid, offsetY=sc.get('offsetY', 0.25))
+    for a_, b_ in sc.get('spans', [[0, TOTAL]]):   # 'spans': [[start, end], ...] leaves light-background shots unshaded
+        sid = c('edit_apply', path=PATH, command={'op': 'addShapeClip', 'start': a_, 'duration': b_ - a_, 'name': 'Title scrim',
+                                                  'style': style, 'trackId': tr})['createdId']
+        c('clip_transform', path=PATH, clipId=sid, offsetY=sc.get('offsetY', 0.25))
 
 TI = S.get('titles', [])
 lanes = [c('track_add', path=PATH)['createdId'] for _ in range(1 + max([t.get('lane', 0) for t in TI], default=-1))]

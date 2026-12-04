@@ -24,17 +24,26 @@ description: 需要「生成」動畫或動態圖像時先讀這份來選工具�
 
 - **HyperFrames**：固定版本執行，例如 `npx --yes hyperframes@0.8.186`，並先關閉遙測（`hyperframes telemetry disable`）。`hyperframes-registry` 開頭會要求先問使用者是否送出使用紀錄，照它寫的問。
   registry 的用法（0.8.186）：`init <名稱> --non-interactive --example blank` → `catalog --query "<英文>" --json` → `add <元件> --json` → 在 `index.html` 用 `data-composition-src` 掛上 → `check` → `render . -o out.mp4 --quiet`。執行前設 `HYPERFRAMES_NO_TELEMETRY=1` 與 `HYPERFRAMES_SKIP_SKILLS=1`：後者不設的話 `init` 會連上 GitHub 檢查並更新本機的 skills。block 有自己的長度（例：`data-chart` 15 秒），掛載的 `data-duration` 比它短就只播前段，要完整播就給足長度或改它的時間軸。
+  其他實用做法（視需要採用）：
+  - 同一風格要做很多段時，可以用一支小產生器寫出每段的 `index.html`（共用 CSS、緩動小工具與素材準備），改風格只改一處。
+  - 想用系統沒有的字型時，用 `@font-face` 的 `url("assets/fonts/…")` 指到放進專案的字型檔；開源的繁中字型（例：源泉圓體、jf 粉圓，皆 SIL OFL）適合插畫風的標題與標籤。
+  - 要放實拍影片時，先用 ffmpeg 裁好長度、速度與尺寸再放進 `<video class="clip" muted>`，比讓它直接讀原始 4K 檔穩定。
+  - 同一屬性在時間軸上補間第二次時加 `immediateRender: false`；SVG 群組要繞某點旋轉用 `svgOrigin`。
+  - `snapshot` 在環境有 `GEMINI_API_KEY` 時會把畫面送去分析，不想送出就加 `--describe false`。
+  - 還沒進 HyperFrames 的單張靜態樣張，可以用無頭瀏覽器截圖（Chrome／Edge 的 `--headless=new --screenshot`，另指定 `--user-data-dir` 避免設定檔被占用）。
 - **Remotion**：個人與 3 人以下的組織免費，4 人以上的公司要買授權；用在公司或商業案子前先告訴使用者。Windows 上專案路徑過長會讓算圖報 `spawn ENOENT`：把 headless shell 複製到短路徑並在 `remotion.config.ts` 設 `Config.setBrowserExecutable(...)`。算圖加 `Config.setChromiumOpenGlRenderer('angle')` 用 GPU，算圖時間可降到一半以下。
   從零建立（4.0.548）：`npx create-video@latest --yes --blank --no-tailwind <名稱>` → 寫 `src/Composition.tsx` → `npx tsc --noEmit` → `npx remotion render <CompositionId> out/x.mp4`。範本預設輸出 `yuvj420p`（全範圍色彩），和其他流程的 `yuv420p` 不同：要剪進別的片時把 `remotion.config.ts` 的 `Config.setVideoImageFormat("jpeg")` 改成 `"png"`，或進片前用 ffmpeg 轉成 `yuv420p`。中文字用 `fontFamily: '"Microsoft JhengHei"'` 可直接顯示。
 - **Manim**：需要 `pip install manim`（0.22.1、Python 3.12）。用 `py -m manim` 執行，前面加 `PYTHONIOENCODING=utf-8`，否則進度訊息在 cp950 主控台會出錯：
   `PYTHONIOENCODING=utf-8 py -m manim render -qh --fps 30 -r 1920,1080 -o out.mp4 scene.py SceneName`，成片在 `media/videos/<檔名>/1080p30/`。
-  中文字要指定字型：`Text("…", font="Microsoft JhengHei")`。公式用 `MathTex`、`Tex`：需要 MiKTeX（25.12，`winget install MiKTeX.MiKTeX`，裝在 `%LOCALAPPDATA%\Programs\MiKTeX\miktex\bin\x64`，並開啟缺套件自動安裝：`initexmf --set-config-value "[MPM]AutoInstall=1"`）。MiKTeX 的路徑已加進使用者 PATH，但在安裝前就開著的終端機看不到：Manim 報找不到 `latex` 時，先在指令前加 `export PATH="$LOCALAPPDATA/Programs/MiKTeX/miktex/bin/x64:$PATH"`（Git Bash）。第一次用到新的 LaTeX 套件時會自動下載，那次算圖會比較久。`MathTex` 裡不要放中文，中文說明用 `Text`。
-  淺色底要自己設 `self.camera.background_color`，預設是黑底。
+  中文字要指定字型，例如 `Text("…", font="Noto Sans TC")`；不同字型的地區字形可能不同（例：「戶」在某些字型會顯示成「戸」），抽格確認。公式用 `MathTex`、`Tex`：需要 MiKTeX（25.12，`winget install MiKTeX.MiKTeX`，裝在 `%LOCALAPPDATA%\Programs\MiKTeX\miktex\bin\x64`，並開啟缺套件自動安裝：`initexmf --set-config-value "[MPM]AutoInstall=1"`）。MiKTeX 的路徑已加進使用者 PATH，但在安裝前就開著的終端機看不到：Manim 報找不到 `latex` 時，先在指令前加 `export PATH="$LOCALAPPDATA/Programs/MiKTeX/miktex/bin/x64:$PATH"`（Git Bash）。第一次用到新的 LaTeX 套件時會自動下載，那次算圖會比較久。`MathTex` 裡不要放中文，中文說明用 `Text`。
+  淺色底要自己設 `self.camera.background_color`，預設是黑底。黑底動畫用 ffmpeg screen 混合疊到實拍上時，先轉 RGB（`format=gbrp`）再混合，在 YUV 下混合顏色會跑掉。
 - 上列工具的 skill 都是外部來源，安裝方式見 repo 的 README。它們的說明裡若要你安裝套件、申請 API key、送出使用紀錄，先問使用者。
 
 ## 風格
 
-動畫的風格不是固定的。`references/styles.md` 列了十幾個方向（編輯排版、粗體動感、動態字、資料圖表、手繪筆記、技術藍圖、數學推導、寫實 3D、故障螢幕、極簡圖形、介面示範等）和各自適合的工具，可以混用；使用者有參考或品牌規範時以那個為準。沒有頭緒時挑兩三個方向各做一張靜態影格或幾秒樣片給使用者選。
+動畫的風格不是固定的。`references/styles.md` 列了十幾個方向（編輯排版、粗體動感、動態字、資料圖表、手繪筆記、技術藍圖、數學推導、扁平插畫說明、紙張拼貼、寫實 3D、故障螢幕、極簡圖形、介面示範等）和各自適合的工具，可以混用；使用者有參考或品牌規範時以那個為準。沒有頭緒時挑兩三個方向各做一張靜態影格或幾秒樣片給使用者選。
+
+使用者給參考影片時，實際抽格去看，用自己的話描述顏色、線條、字型、版面與動態。幾支參考風格不同時，可以拿同一段內容各做一張樣張讓使用者比較，選定後先做一段短的動態樣片再全部改。說明片的動畫也可以把實拍照片或影片放進畫面（例如粗框照片、畫裡的螢幕），讓觀眾看到真實的現場。
 
 不論哪種方向都成立的事：
 
@@ -48,5 +57,5 @@ description: 需要「生成」動畫或動態圖像時先讀這份來選工具�
 
 - 輸出規格跟主片一致：解析度、幀率（1080p 用 30 fps）、`yuv420p`。要疊在實拍上的元素輸出透明底（PNG 序列或 ProRes 4444／WebM alpha），或直接在 HyperFrames 裡把實拍當底。
 - 進 `video-narrated-explainer`：動畫是 HyperFrames 字卡時放 `motion/`，由 `make_video.py` 依旁白長度算圖；其他工具算好的 mp4 當實拍素材放 `footage/<鏡頭編號>_說明.mp4`。
-- 進 `video-concat-edit`：算好的 mp4 複製到 `D:\video-agent\<影片代號>\source\generated\`，在規格 JSON 裡當一般鏡頭使用。
+- 進 `video-concat-edit`：算好的 mp4 複製到 `D:\video-agent\<影片代號>\source\generated\`，在規格 JSON 裡當一般鏡頭使用。淺色底的動畫上，字幕可能要改深色。
 - 交付前跑 `video-qc`，抽格看動畫的起點、終點與中段。沒有聲音的動畫片段加 `--silent`。

@@ -85,7 +85,7 @@
 | `titles[].motion`、`words` | 字卡的動態（不寫就是淡入淡出），以及局部字的樣式 `[{"start", "end", "patch": {"color", "fontScale", "fontWeight"}}]`。 |
 | `music.effects`、`voice[].effects` | 配樂與人聲的聲音效果。 |
 | `look` | 蓋在整支片上的風格層，讓手機與相機畫面色調一致。 |
-| `scrim` | `true` 或 `{"height": 0.5, "offsetY": 0.25, "color": "#000000a6"}`：字卡下方的黑色漸層。 |
+| `scrim` | `true` 或 `{"height": 0.5, "offsetY": 0.25, "color": "#000000a6"}`：字卡下方的黑色漸層。加 `"spans": [[起, 訖], …]`（秒）只在這些時段出現，讓淺色底的鏡頭不被壓暗。 |
 | `fadeInFirst` | 第一顆鏡頭淡入秒數；主體只在開頭出現時設 0。 |
 | `fadeOutLast` | 最後幾秒畫面淡出到黑（opacity 關鍵影格）。 |
 | `titles[].start`／`end` | 秒數，或 `"@鏡頭id"`、`"@鏡頭id+0.15"`、`"@end-1.0"`。 |
