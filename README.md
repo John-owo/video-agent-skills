@@ -13,7 +13,7 @@
 | [`video-qc`](skills/video-qc/SKILL.md) | 成片驗收：響度、真峰值、黑畫面、凍結、逐鏡抽格、穩定前後抖動比較 | `qc.py`、`jitter.py` |
 | [`video-narrated-explainer`](skills/video-narrated-explainer/SKILL.md) | 旁白稿驅動的說明片：TTS（或 AI 複製語音）、單行字幕、HyperFrames 動畫字卡、實拍，一支腳本組裝 | `make_video.py`、`template/` |
 | [`video-transcript`](skills/video-transcript/SKILL.md) | 本機語音辨識、繁體字幕、依逐字稿剪訪談或口播 | `transcribe.py`、`cut.py`、`burn.py` |
-| [`blender-3d`](https://github.com/John-owo/blender-3d-skill) | 已獨立成[自己的 repo](https://github.com/John-owo/blender-3d-skill)（原名 `video-3d-blender`）：Blender 建模、3D 影片鏡頭、照片投影浮雕 | 見該 repo |
+| [`blender-3d`](https://github.com/John-owo/blender-3d-skill) | 已獨立成[自己的 repo](https://github.com/John-owo/blender-3d-skill)（原名 `video-3d-blender`）：Blender 建模、3D 影片鏡頭、照片投影浮雕、照片建模與 AI 圖轉 3D 的清理 | 見該 repo |
 | [`video-animation`](skills/video-animation/SKILL.md) | 動畫工具選用指引：什麼需求用哪個工具、[風格方向](skills/video-animation/references/styles.md)，以及怎麼接回剪輯流程 | — |
 
 風格不寫死：skill 提供的是可挑可混的方向與做法，每支片的樣子由題材與使用者決定。
