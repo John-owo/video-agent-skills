@@ -9,7 +9,8 @@ time; without it, one frame every --every seconds (default 2).
 --allow-dips: black shorter than 0.5 s is reported as a fade dip, not a failure (films that fade to black
 between sections on purpose, e.g. video-narrated-explainer output).
 --silent: the file is a generated clip with no sound on purpose; a missing audio stream is not a failure.
---peaks: also print the five loudest seconds (sample peak), to find which part of the mix causes a true-peak failure.
+--peaks: also print the five loudest seconds (sample peak), to find where a true-peak failure comes from
+(Aomori: the loudest seconds were narration over music, fixed by voice gain 1.0 -> 0.9).
 Black under 0.6 s at the very start (a fade in from black) and in the last 1.5 s (fade out) is not a failure.
 Exit code 1 when a hard check fails (true peak > -1.0 dBFS, any black segment, no audio/video stream).
 """

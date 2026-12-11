@@ -13,7 +13,7 @@
 | [`video-qc`](skills/video-qc/SKILL.md) | 成片驗收：響度、真峰值、黑畫面、凍結、逐鏡抽格、穩定前後抖動比較 | `qc.py`、`jitter.py` |
 | [`video-narrated-explainer`](skills/video-narrated-explainer/SKILL.md) | 旁白稿驅動的說明片：TTS（或 AI 複製語音）、單行字幕、HyperFrames 動畫字卡、實拍，一支腳本組裝 | `make_video.py`、`template/` |
 | [`video-transcript`](skills/video-transcript/SKILL.md) | 本機語音辨識、繁體字幕、依逐字稿剪訪談或口播 | `transcribe.py`、`cut.py`、`burn.py` |
-| [`video-3d-blender`](skills/video-3d-blender/SKILL.md) | 用 Blender 產生有真實光影的 3D 鏡頭（立體標題、倒影、景深） | `title_scene.py` |
+| `blender-3d` | 已獨立成自己的 repo：Blender 建模、3D 影片鏡頭、照片投影浮雕 | — |
 | [`video-animation`](skills/video-animation/SKILL.md) | 動畫工具選用指引：什麼需求用哪個工具、[風格方向](skills/video-animation/references/styles.md)，以及怎麼接回剪輯流程 | — |
 
 風格不寫死：skill 提供的是可挑可混的方向與做法，每支片的樣子由題材與使用者決定。
@@ -55,7 +55,7 @@ Codex 或其他支援 `SKILL.md` 的代理，放到它的 skills 目錄即可。
 | `video-concat-edit` | Concat 0.2.12（`%LOCALAPPDATA%\Programs\Concat\concat.exe`） |
 | `video-narrated-explainer` | `pip install pillow edge-tts`、Chrome、Node（`npx hyperframes@0.8.186`） |
 | `video-transcript` | `pip install faster-whisper opencc-python-reimplemented`；用 NVIDIA GPU 另加 `nvidia-cublas-cu12 nvidia-cudnn-cu12` |
-| `video-3d-blender` | Blender 5.3 |
+| `blender-3d` | Blender 5.3（已獨立成自己的 repo） |
 | 動畫（外部） | `pip install manim`、MiKTeX（要排公式時） |
 
 要照自己環境改的地方：

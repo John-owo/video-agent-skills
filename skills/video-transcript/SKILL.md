@@ -1,11 +1,11 @@
 ---
 name: video-transcript
-description: 語音辨識與以逐字稿為基礎的剪輯：把影片或錄音轉成帶時間的逐字稿、自動產生並燒錄繁體中文字幕、依對話內容剪訪談／vlog／口播（保留要的句子、去掉廢話與空白）。本機 faster-whisper，用 GPU。Use when the user says「自動上字幕」「幫這支影片加字幕」「轉逐字稿」「聽打」「剪訪談」「剪 vlog」「把廢話剪掉」「去掉停頓」「只留講到 X 的部分」, or any edit of footage where what is said decides the cut.
+description: 語音辨識與逐字稿剪輯：轉帶時間的逐字稿、產生並燒錄繁中字幕、依說話內容剪訪談／vlog／口播（本機 faster-whisper）。Use when the user says「上字幕」「轉逐字稿」「聽打」「剪訪談」「把廢話剪掉」「去掉停頓」, or any edit where what is said decides the cut.
 ---
 
 # video-transcript：逐字稿、自動字幕、依對話剪接
 
-腳本在本檔旁的 `scripts/`，用 `py` 執行。辨識在本機跑（faster-whisper `large-v3-turbo`，有 NVIDIA GPU 時約為音訊長度的十分之一），音訊不會上傳。模型放在 `D:\video-agent\_tools\whisper-models`，第一次用某個模型時會下載（約 1.6 GB）。
+腳本在本檔旁的 `scripts/`，用 `py` 執行。辨識在本機跑（faster-whisper `large-v3-turbo`，RTX 4050 上 70 秒音訊約 7 秒），音訊不會上傳。模型放在 `D:\video-agent\_tools\whisper-models`，第一次用某個模型時會下載（約 1.6 GB）。
 
 ## 1. 轉逐字稿
 
@@ -23,7 +23,7 @@ py scripts/transcribe.py VIDEO.mp4 --prompt "專有名詞、人名，用頓號�
 
 ## 2. 校對（一定要做）
 
-辨識會聽錯專有名詞、數字、同音字。句子與時間通常是對的，但例如「LoRa」會聽成「羅爾」、「封包」聽成「風包」、「下傳」聽成「下船」。
+辨識會聽錯專有名詞、數字、同音字。實測 SatLoRa 的旁白：句子與時間都對，但「LoRa」聽成「羅爾」、「封包」聽成「風包」、「下傳」聽成「下船」、「偏鄉」聽成「偏向」。
 
 - `--prompt` 放進正確的專有名詞可以減少錯誤，但不會全對。
 - 逐行讀 `transcript.txt`，對照你知道的內容（稿子、畫面上的字、專案文件）找出錯字，用 `--fix` 重跑：

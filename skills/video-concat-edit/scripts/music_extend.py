@@ -10,8 +10,8 @@ score = onset correlation - 0.08 * |loudness difference dB| - 0.03 * |extension 
 correlation) is printed for comparison: a usable splice is well above it.
 
 EXTEND: the track's audible end (where its RMS falls away, see beats.py) plus EXTEND should land on the film's end.
-One track stretched this way usually sounds more continuous than a crossfade into a different track, but it is a
-starting point: listen to the splice, and switch tracks instead when the film calls for a change of mood.
+Aomori long video (2026-12-04): Simplicity 184.5 s, film 227.3 s -> 134.235 s -> 91.052 s (corr 0.69, baseline
+p95 0.47, 0.01 dB apart). The user had found a crossfade from one track into another track's ending "突兀".
 """
 import subprocess
 import sys

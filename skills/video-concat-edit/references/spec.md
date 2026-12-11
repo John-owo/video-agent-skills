@@ -4,15 +4,15 @@
 
 ```json
 {
-  "note": "v2：依使用者回饋把湖景移到前面",
-  "root": "D:/video-agent/trip-2026",
+  "note": "v2：使用者說「十和田湖放前面，然後接奧入瀨」",
+  "root": "D:/video-agent/aomori-2026",
   "name": "reels-v2",
-  "output": "exports/trip-reels-v2.mp4",
+  "output": "exports/aomori-reels-v2.mp4",
   "video": {"width": 1080, "height": 1920, "fps": 30},
   "total": 45.5,
   "crf": 18,
 
-  "music": {"file": "source/music/theme.mp3", "in": 31.49, "gain": 1.0, "fadeIn": 0.3, "fadeOut": 1.8},
+  "music": {"file": "source/music/starry-dream-slowed.mp3", "in": 31.49, "gain": 1.0, "fadeIn": 0.3, "fadeOut": 1.8},
   "grid": {"bpm": 64.6, "origin": 31.776, "snap": 0.15},
 
   "grades": {
@@ -26,28 +26,28 @@
   "fadeOutLast": 2.4,
 
   "shots": [
-    {"id": "V001", "file": "source/phone-camera/VID_0001.mp4", "in": 210.0, "beats": 4, "grade": "autumn"},
-    {"id": "V002", "file": "source/phone-camera/VID_0002.mp4", "in": 1.8, "beats": 4, "grade": "snow",
+    {"id": "V086", "file": "source/phone-camera/VID_20261123_154900.mp4", "in": 210.0, "beats": 4, "grade": "autumn"},
+    {"id": "V080", "file": "source/phone-camera/VID_20261120_101500.mp4", "in": 1.8, "beats": 4, "grade": "snow",
      "transition": ["dissolve", 0.5]},
-    {"id": "V003", "file": "source/phone-camera/VID_0003.mp4", "in": 1.0, "beats": 4, "grade": "snow",
+    {"id": "V079", "file": "source/phone-camera/VID_20261120_100900.mp4", "in": 1.0, "beats": 4, "grade": "snow",
      "stabilize": true},
-    {"id": "C001", "file": "source/camera/CAM_0001.MOV", "in": 3.22, "grade": "night", "transition": ["dissolve", 0.8]}
+    {"id": "C8562", "file": "source/camera-trip/DSC_8562.MOV", "in": 3.22, "grade": "night", "transition": ["dissolve", 0.8]}
   ],
 
   "titles": [
-    {"text": "Opening line…", "start": 0.35, "end": "@V002-0.25", "y": -0.02, "lane": 0,
+    {"text": "The next station is…", "start": 0.35, "end": "@V080-0.25", "y": -0.02, "lane": 0,
      "style": {"fontSize": 0.016, "italic": true, "opacity": 0.95}},
-    {"text": "Place Name", "start": "@V002+0.15", "end": "@C001", "y": 0.205, "lane": 0,
+    {"text": "Lake Towada", "start": "@V080+0.15", "end": "@C8562", "y": 0.205, "lane": 0,
      "style": {"fontSize": 0.0135, "italic": true, "opacity": 0.92}},
-    {"text": "地名", "start": "@V002+0.15", "end": "@C001", "y": 0.245, "lane": 1,
+    {"text": "十和田湖", "start": "@V080+0.15", "end": "@C8562", "y": 0.245, "lane": 1,
      "style": {"fontFamily": "Noto Serif JP", "fontSize": 0.034, "fontWeight": 500}},
-    {"text": "REGION", "start": "@V002+0.15", "end": "@C001", "y": 0.288, "lane": 2,
+    {"text": "AOMORI", "start": "@V080+0.15", "end": "@C8562", "y": 0.288, "lane": 2,
      "style": {"fontSize": 0.0095, "tracking": 0.006, "opacity": 0.85}}
   ],
 
   "voice": [
-    {"file": "cache/audio/voice_comp.wav", "at": 0.55, "in": 0.0, "out": 1.23, "gain": 1.7},
-    {"file": "cache/audio/voice_comp.wav", "at": "@V002+0.02", "in": 1.23, "out": 2.56, "gain": 1.7}
+    {"file": "cache/audio/next-station_comp.wav", "at": 0.55, "in": 0.0, "out": 1.23, "gain": 1.7},
+    {"file": "cache/audio/next-station_comp.wav", "at": "@V080+0.02", "in": 1.23, "out": 2.56, "gain": 1.7}
   ],
   "duck": 0.35
 }
@@ -63,7 +63,7 @@
 | `grid.bpm`、`grid.origin` | 拍格。`origin` 是**配樂檔裡**第 0 拍的時間；第 n 顆鏡頭起點 = `origin + 前面鏡頭 beats 總和 × 60/bpm − music.in`。第一顆鏡頭固定從 0 開始，所以 `origin` 可以比 `music.in` 早或晚一點，用來讓第二顆鏡頭落在指定的強拍上。 |
 | `grid.snap` | 每個剪點吸附到這麼多秒內最近的強起音；0 表示關閉。 |
 | 沒有 `grid` | 每顆鏡頭改寫 `"dur": 秒數`，依序相接；`total` 可省略（等於各 `dur` 的總和）。長影片用這個模式。 |
-| `shots[].id` | 用素材 ID（`V002`），同一個檔案可以用在多顆鏡頭，id 加後綴區分（`V002b`）。字卡與人聲用 `@id` 對位。 |
+| `shots[].id` | 用素材 ID（`V080`），同一個檔案可以用在多顆鏡頭，id 加後綴區分（`V080b`）。字卡與人聲用 `@id` 對位。 |
 | `shots[].file` 是圖檔 | jpg、png、webp、tiff、heic 等：當成靜態鏡頭，長度由 `beats` 或 `dur` 決定，不能有 `in`。 |
 | `shots[].zoom` | `[起, 訖]` 的縮放倍率，相對於裁滿畫面後的大小，例：`[1.0, 1.08]` 慢推近、`[1.08, 1.0]` 拉遠。主要給照片用，影片也可以。 |
 | `shots[].panX`、`panY` | `[起, 訖]` 的位移（畫面比例），例：`[-0.02, 0.02]` 緩慢橫移。搭配大於 1 的 `zoom`，否則會露出邊。 |
@@ -94,3 +94,7 @@
 | `titles[].style` | 預設 Georgia、白色、帶陰影。`fontSize` 是畫面高度的比例：小字約 0.010–0.016、主標約 0.034。 |
 | `voice[].at`／`in`／`out` | 放在時間軸哪裡，以及取音檔的哪一段。 |
 | `duck` | 人聲期間配樂音量倍率。 |
+
+## 已驗證範圍
+
+2026-12-03 用 3 顆影片鏡頭、拍格、兩行字卡、scrim、look、配樂、人聲壓低、結尾淡出實際建出並匯出，抽格確認畫面正確。同日另以 1920×1080、不用拍格的 `dur` 模式建出 10 秒測試片：一顆保留現場音的影片鏡頭、兩張照片（`zoom` 推近與拉遠、`panX`、`dissolve`）、中文章節標題、結尾淡出，抽格確認正確。**配樂與現場音同時存在時的混音、`panY`、長度超過一分鐘的專案沒有實測。**

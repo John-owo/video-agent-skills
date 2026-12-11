@@ -1,6 +1,6 @@
 ---
 name: video-materials
-description: 影片剪輯前的素材整理：從手機（MTP）或資料夾找出某段期間的照片與影片、複製到 D:\video-agent\<影片代號>\source、建 EXIF 索引、做接觸表、分級初選、產生可點選的選片頁、量測每段影片的晃動。Use when the user says「整理素材」「找出我那時候拍的」「素材初選」「選片」「把手機的影片抓下來」「看看有哪些能用」, or before any edit with video-concat-edit when no index/selection.csv exists yet.
+description: 剪輯前的素材整理：從手機（MTP）或資料夾找出某段期間的照片影片、複製到 D:\video-agent\<影片代號>\source、建索引與接觸表、初選、量晃動。Use when the user says「整理素材」「選片」「素材初選」「把手機的影片抓下來」, or before video-concat-edit when no index/selection.csv exists.
 ---
 
 # video-materials：素材蒐集、索引與初選
@@ -20,7 +20,7 @@ D:\video-agent\<影片代號>\
   previews\          selection.html
 ```
 
-影片代號與路徑只用英數字與連字號。素材、快取、預覽都放工作根目錄（範例用 `D:\video-agent`），不放進雲端同步的專案資料夾；文件與紀錄寫在專案的 git 內（`docs/<影片代號>-materials.md` 與工作紀錄），開工前先讀那裡的規則與紀錄頂部。
+影片代號與路徑只用英數字與連字號。素材、快取、預覽都放 D 槽，不放進 OneDrive 的專案資料夾；文件與紀錄寫在 `C:\Users\wu970\OneDrive\文件\ChatGPT\video agent\`（`docs/<影片代號>-materials.md` 與 `WORKLOG.md`），開工前先讀那裡的 `AGENTS.md` 與 WORKLOG 頂部。
 
 ## 流程
 
@@ -30,21 +30,21 @@ D:\video-agent\<影片代號>\
 
 ```powershell
 powershell -File scripts\mtp_list.ps1                       # 不給裝置名：列出可用裝置
-powershell -File scripts\mtp_list.ps1 -Device "<裝置名稱>" -SubPath "內部共用儲存空間\DCIM" -Depth 2
-powershell -File scripts\mtp_files.ps1 -Device "<裝置名稱>" -SubPath "內部共用儲存空間\DCIM\Camera" -OutCsv D:\video-agent\<代號>\phone-files.csv
+powershell -File scripts\mtp_list.ps1 -Device X200 -SubPath "內部共用儲存空間\DCIM" -Depth 2
+powershell -File scripts\mtp_files.ps1 -Device X200 -SubPath "內部共用儲存空間\DCIM\Camera" -OutCsv D:\video-agent\<代號>\phone-files.csv
 ```
 
 - 依檔名時間（`IMG_yyyymmdd_hhmmss`）篩出期間。期間邊界不確定時，複製頭尾兩天的幾張照片讀 EXIF GPS，確認人在哪裡，再定範圍。
 - 同期間的其他資料夾（`Pictures\LINE`、`Pictures\AdobeLightroom`、截圖、`.trashed-` 回收桶檔）先列數量給使用者，問要不要納入，不要自行決定。
 - **範圍與數量、總大小先給使用者確認，再複製。**
-- 相機影片常在別處（例如照片庫裡依日期分的資料夾）。使用者提到「相機拍的」時去找；找到的壓縮檔先看內容日期，可能是別趟的素材。
+- 相機影片常在別處（例：`D:\photo\<年>\<日期>\mov\`）。使用者提到「相機拍的」時去找；找到的壓縮檔先看內容日期，可能是別趟的素材。
 
 ### 2. 複製到 source（手機端不動）
 
 把要的檔名寫成一行一個的清單檔，然後：
 
 ```powershell
-powershell -File scripts\mtp_copy.ps1 -Device "<裝置名稱>" -SubPath "內部共用儲存空間\DCIM\Camera" -ListFile list.txt -Dest D:\video-agent\<代號>\source\phone-camera
+powershell -File scripts\mtp_copy.ps1 -Device X200 -SubPath "內部共用儲存空間\DCIM\Camera" -ListFile list.txt -Dest D:\video-agent\<代號>\source\phone-camera
 ```
 
 複製後逐一比對檔名與大小，影片再用 `ffprobe` 確認可讀。已在 D 槽的素材可以不複製、直接引用，但 **Concat 只讀 `D:\video-agent` 底下的檔案**，要進剪輯的仍需複製一份到 `source\`，並在文件記下來源路徑。
@@ -103,4 +103,4 @@ py scripts/vidscan.py D:/video-agent/<代號>
 
 ## 收尾
 
-在專案的 `docs/<影片代號>-materials.md` 記下：來源與數量、ID 規則、分級結果、需注意的項目、使用者的選片決定；在專案的工作紀錄頂部記一筆（做了什麼、驗證了什麼、沒驗證什麼、停止點）。
+在專案的 `docs/<影片代號>-materials.md` 記下：來源與數量、ID 規則、分級結果、需注意的項目、使用者的選片決定；在 `WORKLOG.md` 頂部記一筆（做了什麼、驗證了什麼、沒驗證什麼、停止點）。

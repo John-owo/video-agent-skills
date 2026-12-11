@@ -9,7 +9,7 @@ decision is made on numbers. Use the stabilised file as the shot's "file" in the
   --smoothing  frames averaged on each side (15 = about 1 s at 30 fps; higher is steadier and crops more)
   --tripod     lock the frame to the first frame: only for shots meant to be static
   --optzoom 1  static zoom just large enough to hide the borders (2 = adaptive zoom, can pump)
-Limits measured on handheld phone footage: nothing here removes walking parallax, and heavy snow, rain or water
+Limits measured on the Aomori footage: nothing here removes walking parallax, and heavy snow, rain or water
 ripples mislead both the stabiliser and the jitter measure. When the numbers do not improve, re-cut instead.
 """
 import os, subprocess, sys

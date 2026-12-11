@@ -188,5 +188,5 @@
 ## Concat 做不到時
 
 - 元件式的動態圖像（故障字、CRT 掃描線、粒子、圖表、下方資訊條）：`hyperframes-registry` 有現成元件，算成 mp4 後當鏡頭或 `overlays` 疊上。
-- 真實光影與立體鏡頭：`video-3d-blender`。
+- 真實光影與立體鏡頭：`blender-3d`。
 - 倒轉、定格、疊影殘像、逐格抽幀這類時間特效：先用 ffmpeg 做成中間檔放 `cache/fx/`，再當一般鏡頭使用。常用濾鏡：`reverse`（倒轉，整段載入記憶體，只用在短片段）、`tpad=stop_mode=clone:stop_duration=1`（結尾定格）、`tmix=frames=6`（殘像）、`fps=8`（低幀率抽格感）、`minterpolate=fps=120` 後再放慢（補幀慢動作，動作複雜時會糊）。

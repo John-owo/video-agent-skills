@@ -1,8 +1,8 @@
 r"""旁白驅動的說明影片組裝：旁白 → TTS → 時間軸 → 動畫字卡與實拍 → 字幕 → 成片。
 
-用法（Python 需要 Pillow、edge-tts；另需 ffmpeg、Chrome、npx）：
-    python make_video.py <影片專案資料夾>            # 完整重出
-    python make_video.py <影片專案資料夾> --no-cards # 角標沒改時跳過重新截圖
+用法（用 miniconda 的 Python：需要 Pillow、edge-tts；另需 ffmpeg、Chrome、npx）：
+    C:\Users\wu970\miniconda3\python.exe make_video.py <影片專案資料夾>            # 完整重出
+    C:\Users\wu970\miniconda3\python.exe make_video.py <影片專案資料夾> --no-cards # 角標沒改時跳過重新截圖
 
 專案資料夾內：script/narration.json（旁白）、timeline.json（畫面）、motion/*.html（HyperFrames 動畫字卡）、
 cards/*.html（角標與疊字，ov- 開頭的輸出透明底 PNG）、footage/（實拍，檔名以鏡頭編號開頭）、
